@@ -1,0 +1,27 @@
+{
+  "name": "commons-kit",
+  "displayName": "Commons Kit",
+  "version": "1.0.0",
+  "description": "Run your town, city or county website on Commons Kit from Claude: post news, events and emergency alerts, build pages, upload media and manage departments and staff, as yourself and within your role.",
+  "author": {
+    "name": "Peek House",
+    "email": "hello@commonskit.com",
+    "url": "https://www.commonskit.com"
+  },
+  "homepage": "https://www.commonskit.com",
+  "license": "MIT",
+  "keywords": [
+    "municipal",
+    "government",
+    "cms",
+    "website",
+    "town",
+    "city",
+    "county"
+  ],
+  "icon": "./logo.png",
+  "documentationUrl": "https://www.commonskit.com/docs/developers/connecting-an-ai-assistant",
+  "supportUrl": "https://www.commonskit.com/docs/getting-help/help-center-and-support",
+  "privacyPolicyUrl": "https://www.commonskit.com/privacy",
+  "termsOfServiceUrl": "https://www.commonskit.com/terms"
+}

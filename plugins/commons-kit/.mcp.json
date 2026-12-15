@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "commons-kit": {
+      "type": "http",
+      "url": "https://app.commonskit.com/api/mcp"
+    }
+  }
+}

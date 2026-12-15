@@ -1,0 +1,15 @@
+{
+  "name": "commons-kit",
+  "description": "Commons Kit plugins for Claude",
+  "owner": {
+    "name": "Peek House",
+    "email": "hello@commonskit.com"
+  },
+  "plugins": [
+    {
+      "name": "commons-kit",
+      "source": "./plugins/commons-kit",
+      "description": "Run your Commons Kit municipal website from Claude: news, events, alerts, pages, media, departments and staff."
+    }
+  ]
+}
