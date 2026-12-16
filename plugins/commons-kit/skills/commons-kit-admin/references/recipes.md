@@ -12,8 +12,8 @@ Needs Tenant Admin with `tenant:read`, `settings:write`, `branding:write`, `medi
 4. Branding: `branding_get`, then `branding_update` with the logo and favicon media ids, colours (hex) and fonts. If it reports no theme yet, ask the platform team to create one.
 5. Plan the pages with the human (typical: Home, About, Government, Departments, Services, News, Events, Contact). Then `templates_list` / `templates_get`, `blocks_list`, and `blocks_schema` for the blocks you need.
 6. `pages_create` for each page as a draft (see `page-building.md`). Use `parentId` for sub-pages. Departments and staff come from recipe 4.
-7. Navigation: `navigation_menus_list`, then `navigation_menus_create` or `navigation_menus_update` for the header (and footer) with `page` items pointing at the new page ids. Menus don't set the home page: ask the human to choose **Set as Homepage** on the home page in the Pages list (there is no tool for it).
-8. Review: `pages_preview_url` for each page; show the human. Then `pages_publish` the approved pages.
+7. Navigation: `navigation_menus_list`, then `navigation_menus_create` or `navigation_menus_update` for the header (and footer) with `page` items pointing at the new page ids. Menus don't set the home page: publish the home page, then `pages_set_homepage` with its id (`pages_list` shows the current `homepageId`).
+8. Review: `pages_preview_url` for each page; give the human each `editUrl` and ask them to click **Preview** in the page builder. Then `pages_publish` the approved pages.
 9. Domain: `domains_add` with the town's host name, give the human the DNS records it returns, and later `domains_check_dns` until verified.
 10. `tenant_launch_checklist` once the domain is verified: fix or report any DNS, TLS or header problems. Run `tenant_overview` again to confirm the checklist.
 

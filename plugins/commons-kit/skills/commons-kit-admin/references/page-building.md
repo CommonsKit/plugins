@@ -129,6 +129,8 @@ Assumes template 10 (from `templates_list`) with content slot `body` and configu
 
 Then `pages_preview_url` to show the human, and `pages_publish` once they approve.
 
+Draft pages have no address on the public site, so never guess a site URL for a draft. `pages_preview_url` returns `editUrl`, the page in the page builder: the human signs in as an admin of the site and clicks **Preview** to see the draft inside its template and layout, at desktop, tablet or mobile width. `publicUrl` is set only once the page is published.
+
 ## Accessibility check
 
 - `pages_create` and `pages_update` return `accessibility`: `{ critical, serious, moderate, issues }` for the saved page (template, layout and theme included). Each issue has `rule` (`image-alt`, `empty-button`, `empty-link`, `color-contrast`, `style-contrast`, `heading-order`), `severity`, `blockId`, `blockType`, `field` and a `message` saying what to fix. The save always goes through; fix what it reports with another `pages_update`. `accessibility: { error }` means the check could not run.

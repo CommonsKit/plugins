@@ -2,7 +2,7 @@
 
 # Commons Kit MCP tool reference
 
-119 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
+120 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
 
 | Tool | Scopes | Min role | Plan feature | Destructive |
 |---|---|---|---|---|
@@ -53,6 +53,7 @@
 | `pages_publish` | pages:write | 3 |  |  |
 | `pages_unpublish` | pages:write | 3 |  |  |
 | `pages_delete` | pages:write, pages:delete | 4 |  | yes |
+| `pages_set_homepage` | pages:write | 3 |  |  |
 | `pages_preview_url` | tenant:read |  |  |  |
 | `content_routes_list` | tenant:read |  |  |  |
 | `content_routes_get` | tenant:read |  |  |  |
@@ -780,7 +781,7 @@ No input.
 
 ### `pages_list`
 
-**List pages.** Site pages, most recently updated first. Filter by status, template, parent or a title/slug search.
+**List pages.** Site pages, most recently updated first. Filter by status, template, parent or a title/slug search. homepageId (and isHomepage on each page) is the page shown at the site root.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
@@ -798,7 +799,7 @@ No input.
 
 ### `pages_get`
 
-**Get a page.** A page with its template, field values, slot content (block instances), SEO and visibility.
+**Get a page.** A page with its template, field values, slot content (block instances), SEO and visibility. isHomepage: it is the page shown at the site root.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
@@ -871,7 +872,7 @@ No input.
 
 ### `pages_unpublish`
 
-**Unpublish a page.** Take a page off the public site by returning it to draft.
+**Unpublish a page.** Take a page off the public site by returning it to draft. Unpublishing the homepage leaves the site root on a placeholder until it is republished or another page is set (pages_set_homepage); the result warns when that happens.
 
 - Scopes: `pages:write`
 - Minimum role: editor (3)
@@ -884,7 +885,7 @@ No input.
 
 ### `pages_delete`
 
-**Delete a page.** Permanently delete a page. Refused while other pages use it as their parent. Without confirm: true this only shows what would be deleted.
+**Delete a page.** Permanently delete a page. Refused while other pages use it as their parent, and for the site homepage (set another page with pages_set_homepage first). Without confirm: true this only shows what would be deleted.
 
 - Scopes: `pages:write`, `pages:delete`
 - Minimum role: tenant-admin (4)
@@ -896,9 +897,22 @@ No input.
 | `id` | integer | yes |  |
 | `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
 
+### `pages_set_homepage`
+
+**Set the homepage.** Choose the page shown at the site root (/), like Set as Homepage on the Pages list. The page must be published. id: null clears it (the root then shows a placeholder). The change is live on the next request.
+
+- Scopes: `pages:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer \| null | yes | Page id, or null to clear the homepage |
+
 ### `pages_preview_url`
 
-**Page preview link.** Links to look at a page: the draft preview on the site (needs a signed-in admin; there are no shareable preview tokens), the page-builder editor, and the public URL when published.
+**Page preview link.** Links to look at a page. Drafts have no address on the public site: open editUrl (the page builder, needs a signed-in admin) and click Preview to see the draft, unsaved changes included, inside its template and layout at desktop, tablet or mobile width. publicUrl is the live page, only when published.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
