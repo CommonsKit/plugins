@@ -2,21 +2,21 @@
 
 # Commons Kit MCP tool reference
 
-120 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
+123 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
 
 | Tool | Scopes | Min role | Plan feature | Destructive |
 |---|---|---|---|---|
 | `tenant_overview` | tenant:read |  |  |  |
 | `settings_get` | tenant:read |  |  |  |
 | `settings_update` | settings:write | 4 |  |  |
-| `posts_list` | tenant:read |  |  |  |
-| `posts_get` | tenant:read |  |  |  |
-| `posts_create` | content:write | 2 |  |  |
-| `posts_update` | content:write | 2 |  |  |
-| `posts_publish` | content:write | 2 |  |  |
-| `posts_unpublish` | content:write | 2 |  |  |
-| `posts_delete` | content:write, content:delete | 4 |  | yes |
-| `post_categories_list` | tenant:read |  |  |  |
+| `posts_list` | tenant:read |  | news |  |
+| `posts_get` | tenant:read |  | news |  |
+| `posts_create` | content:write | 2 | news |  |
+| `posts_update` | content:write | 2 | news |  |
+| `posts_publish` | content:write | 2 | news |  |
+| `posts_unpublish` | content:write | 2 | news |  |
+| `posts_delete` | content:write, content:delete | 4 | news | yes |
+| `post_categories_list` | tenant:read |  | news |  |
 | `events_list` | tenant:read |  | events |  |
 | `events_get` | tenant:read |  | events |  |
 | `events_create` | content:write | 3 | events |  |
@@ -52,6 +52,7 @@
 | `pages_update` | pages:write | 3 |  |  |
 | `pages_publish` | pages:write | 3 |  |  |
 | `pages_unpublish` | pages:write | 3 |  |  |
+| `pages_discard_draft` | pages:write | 3 |  | yes |
 | `pages_delete` | pages:write, pages:delete | 4 |  | yes |
 | `pages_set_homepage` | pages:write | 3 |  |  |
 | `pages_preview_url` | tenant:read |  |  |  |
@@ -75,11 +76,11 @@
 | `navigation_menus_create` | settings:write | 4 |  |  |
 | `navigation_menus_update` | settings:write | 4 |  |  |
 | `tenant_launch_checklist` | tenant:read | 4 |  |  |
-| `documents_list` | tenant:read |  |  |  |
-| `documents_get` | tenant:read |  |  |  |
-| `documents_create` | content:write | 3 |  |  |
-| `documents_update` | content:write | 3 |  |  |
-| `documents_delete` | content:write, content:delete | 4 |  | yes |
+| `documents_list` | tenant:read |  | documentLibrary |  |
+| `documents_get` | tenant:read |  | documentLibrary |  |
+| `documents_create` | content:write | 3 | documentLibrary |  |
+| `documents_update` | content:write | 3 | documentLibrary |  |
+| `documents_delete` | content:write, content:delete | 4 | documentLibrary | yes |
 | `departments_list` | tenant:read | 4 |  |  |
 | `departments_get` | tenant:read | 4 |  |  |
 | `departments_create` | content:write | 3 |  |  |
@@ -117,6 +118,8 @@
 | `users_deactivate` | users:write | 4 |  | yes |
 | `users_reactivate` | users:write | 4 |  | yes |
 | `subscribers_list` | tenant:read | 4 |  |  |
+| `subscription_groups_list` | tenant:read | 3 | newsletters |  |
+| `subscription_groups_create` | content:write | 4 | newsletters |  |
 | `newsletters_list` | tenant:read | 3 | newsletters |  |
 | `newsletters_get` | tenant:read | 3 | newsletters |  |
 | `newsletters_create` | content:write | 3 | newsletters |  |
@@ -179,7 +182,7 @@ No input.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
-- Plan feature: none
+- Plan feature: `news`
 - Read only
 
 | Input | Type | Required | Description |
@@ -196,7 +199,7 @@ No input.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
-- Plan feature: none
+- Plan feature: `news`
 - Read only
 
 | Input | Type | Required | Description |
@@ -209,7 +212,7 @@ No input.
 
 - Scopes: `content:write`
 - Minimum role: author (2)
-- Plan feature: none
+- Plan feature: `news`
 - Writes: yes
 
 | Input | Type | Required | Description |
@@ -232,7 +235,7 @@ No input.
 
 - Scopes: `content:write`
 - Minimum role: author (2)
-- Plan feature: none
+- Plan feature: `news`
 - Writes: yes
 
 | Input | Type | Required | Description |
@@ -256,7 +259,7 @@ No input.
 
 - Scopes: `content:write`
 - Minimum role: author (2)
-- Plan feature: none
+- Plan feature: `news`
 - Writes: yes
 
 | Input | Type | Required | Description |
@@ -270,7 +273,7 @@ No input.
 
 - Scopes: `content:write`
 - Minimum role: author (2)
-- Plan feature: none
+- Plan feature: `news`
 - Writes: yes
 
 | Input | Type | Required | Description |
@@ -283,7 +286,7 @@ No input.
 
 - Scopes: `content:write`, `content:delete`
 - Minimum role: tenant-admin (4)
-- Plan feature: none
+- Plan feature: `news`
 - Destructive: yes (returns a preview unless `confirm: true`)
 
 | Input | Type | Required | Description |
@@ -297,7 +300,7 @@ No input.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
-- Plan feature: none
+- Plan feature: `news`
 - Read only
 
 | Input | Type | Required | Description |
@@ -548,7 +551,7 @@ No input.
 
 ### `blocks_schema`
 
-**Block props schema.** JSON Schema for block instances ({ type, props, children? }) of the given block types. richText props take Markdown or HTML and are saved as sanitised HTML; upload props take a media id; relationship props take a record id on this site. x-condition / x-validate notes show rules checked on save.
+**Block props schema.** JSON Schema for block instances ({ type, props, children? }) of the given block types, plus blockSettings: the schema of the Layout tab settings every block takes (anchor, sticky, visibility, language, width). richText props take Markdown or HTML and are saved as sanitised HTML; upload props take a media id; relationship props take a record id on this site. x-condition / x-validate notes show rules checked on save. Blocks with x-fullWidthBar (fullWidthBars) are full-width bars: their content max width is blockSettings.maxWidth (the background stays full width), and their style takes no contentMaxWidth, buttons or scheme; for other blocks use style.maxWidth (box) or style.contentMaxWidth (content).
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
@@ -557,7 +560,7 @@ No input.
 
 | Input | Type | Required | Description |
 |---|---|---|---|
-| `types` | string[] | yes | Block types from blocks_list (at most 15 per call; all 56 together are about 150 KB) |
+| `types` | string[] | yes | Block types from blocks_list (at most 15 per call; all 57 together are about 150 KB) |
 
 ### `templates_list`
 
@@ -799,7 +802,7 @@ No input.
 
 ### `pages_get`
 
-**Get a page.** A page with its template, field values, slot content (block instances), SEO and visibility. isHomepage: it is the page shown at the site root.
+**Get a page.** A page with its template, field values, slot content (block instances), SEO and visibility. isHomepage: it is the page shown at the site root. For a published page with unpublished changes (hasUnpublishedChanges: true) the content is the draft, what pages_update edits and pages_publish puts live; live has the published title, slug, template and layout, and draftFields lists what differs.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
@@ -834,7 +837,7 @@ No input.
 
 ### `pages_update`
 
-**Update a page.** Change a page. Send only what changes; slotContent replaces only the slots listed. Keep block ids when editing existing blocks. Does not change its status (pages_publish / pages_unpublish). Returns accessibility: the issues the accessibility check finds in the saved page (missing alt text, low colour contrast, heading skips, empty links or buttons). They never stop the save, but critical ones block pages_publish, so fix them before publishing.
+**Update a page.** Change a page. Send only what changes; slotContent replaces only the slots listed. Keep block ids when editing existing blocks. Does not change its status (pages_publish / pages_unpublish). On a published page the content (title, slug, templateId, layoutId, fieldValues, slotContent, seo) goes into its draft, not the live site: the result says draft: true, and pages_publish puts the changes live (pages_discard_draft throws them away); parentId, order and visibility apply at once. Returns accessibility: the issues the accessibility check finds in the saved page (missing alt text, low colour contrast, heading skips, empty links or buttons). They never stop the save, but critical ones block pages_publish, so fix them before publishing.
 
 - Scopes: `pages:write`
 - Minimum role: editor (3)
@@ -857,7 +860,7 @@ No input.
 
 ### `pages_publish`
 
-**Publish a page.** Publish a page on the public site. Its template (or, with no template, its layoutId layout) must be published, and every required field of the template filled (fieldValues). Runs the accessibility check first: critical issues (images without alt text, buttons without text, theme colour pairs in style that fail contrast) block the publish and are listed in the error; fix them, or a tenant admin may pass overrideAccessibility: true (recorded in the audit log). Other findings come back as warnings in accessibility.
+**Publish a page.** Publish a page on the public site; for a published page with unpublished changes (pages_get hasUnpublishedChanges), put its draft live. Its template (or, with no template, its layoutId layout) must be published, and every required field of the template filled (fieldValues). Runs the accessibility check first: critical issues (images without alt text, buttons without text, theme colour pairs in style that fail contrast) block the publish and are listed in the error; fix them, or a tenant admin may pass overrideAccessibility: true (recorded in the audit log). Other findings come back as warnings in accessibility.
 
 - Scopes: `pages:write`
 - Minimum role: editor (3)
@@ -872,7 +875,7 @@ No input.
 
 ### `pages_unpublish`
 
-**Unpublish a page.** Take a page off the public site by returning it to draft. Unpublishing the homepage leaves the site root on a placeholder until it is republished or another page is set (pages_set_homepage); the result warns when that happens.
+**Unpublish a page.** Take a page off the public site by returning it to draft. Unpublished changes (a draft) become the page's content. Unpublishing the homepage leaves the site root on a placeholder until it is republished or another page is set (pages_set_homepage); the result warns when that happens.
 
 - Scopes: `pages:write`
 - Minimum role: editor (3)
@@ -882,6 +885,20 @@ No input.
 | Input | Type | Required | Description |
 |---|---|---|---|
 | `id` | integer | yes |  |
+
+### `pages_discard_draft`
+
+**Discard unpublished page changes.** Throw away the unpublished changes of a published page (its draft), so its content is the live version again. The live page does not change. Without confirm: true this only shows what would be discarded.
+
+- Scopes: `pages:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
 
 ### `pages_delete`
 
@@ -912,7 +929,7 @@ No input.
 
 ### `pages_preview_url`
 
-**Page preview link.** Links to look at a page. Drafts have no address on the public site: open editUrl (the page builder, needs a signed-in admin) and click Preview to see the draft, unsaved changes included, inside its template and layout at desktop, tablet or mobile width. publicUrl is the live page, only when published.
+**Page preview link.** Links to look at a page. Drafts, and the unpublished changes of a published page, have no address on the public site: open editUrl (the page builder, needs a signed-in admin) and click Preview to see them, unsaved changes included, inside the template and layout at desktop, tablet or mobile width. publicUrl is the live page, only when published (without its unpublished changes).
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
@@ -1184,7 +1201,7 @@ No input.
 
 ### `navigation_menus_get`
 
-**Get a navigation menu.** A menu with its item tree (labels in the site's primary language; page links show the page id and path).
+**Get a navigation menu.** A menu with its item tree (labels in the site's primary language; page links show the page id and path, and `anchor` when they link to a section of the page).
 
 - Scopes: `tenant:read`
 - Minimum role: tenant-admin (4)
@@ -1216,7 +1233,7 @@ No input.
 
 ### `navigation_menus_update`
 
-**Update a navigation menu.** Change a menu. items replaces the whole tree: start from navigation_menus_get, keep item ids for items you keep (their translations are kept, and so are their stored icon and description when you leave those out), and send the full list. Labels are in the site's primary language.
+**Update a navigation menu.** Change a menu. items replaces the whole tree: start from navigation_menus_get, keep item ids for items you keep (their translations are kept, and so are their stored icon and description when you leave those out), and send the full list. Labels are in the site's primary language. A page item can link to a section of the page with anchor (a block's Anchor ID, no "#"): the link becomes /#anchor on the home page, else <path>#anchor; send it again on update to keep it.
 
 - Scopes: `settings:write`
 - Minimum role: tenant-admin (4)
@@ -1250,7 +1267,7 @@ No input.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
-- Plan feature: none
+- Plan feature: `documentLibrary`
 - Read only
 
 | Input | Type | Required | Description |
@@ -1267,7 +1284,7 @@ No input.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
-- Plan feature: none
+- Plan feature: `documentLibrary`
 - Read only
 
 | Input | Type | Required | Description |
@@ -1280,7 +1297,7 @@ No input.
 
 - Scopes: `content:write`
 - Minimum role: editor (3)
-- Plan feature: none
+- Plan feature: `documentLibrary`
 - Writes: yes
 
 | Input | Type | Required | Description |
@@ -1303,7 +1320,7 @@ No input.
 
 - Scopes: `content:write`
 - Minimum role: editor (3)
-- Plan feature: none
+- Plan feature: `documentLibrary`
 - Writes: yes
 
 | Input | Type | Required | Description |
@@ -1328,7 +1345,7 @@ No input.
 
 - Scopes: `content:write`, `content:delete`
 - Minimum role: tenant-admin (4)
-- Plan feature: none
+- Plan feature: `documentLibrary`
 - Destructive: yes (returns a preview unless `confirm: true`)
 
 | Input | Type | Required | Description |
@@ -1556,7 +1573,7 @@ No input.
 
 ### `branding_get`
 
-**Get branding.** Read the site's branding: logo, dark-mode logo, footer logo, favicon and social image (media ids), colours (hex), fonts and layout.
+**Get branding.** Read the site's branding: logo, dark-mode logo, footer logo, favicon and social image (media ids), colours (hex), fonts, heading styles (H1-H3; null = built-in), card colours (null = site default), menu colours (popovers; null = the card colours), links (useDefault true = the site ignores the link colours), dark mode and layout. Colour roles: primary = brand (site header, headings, identity) and the action colour when the accent is too light; secondary = highlight (badges, highlights); accent = action (buttons and links) when it reaches 4.5:1 on the page background, otherwise the primary colour darkened until it reads; tertiary is stored but not used on the site yet. background, foreground, muted, mutedForeground, border, success, warning and error are the page and status colours. darkMode: enabled = visitors can switch to dark mode (off: always light; contrast checks skip dark mode). defaultMode = what visitors see before they choose: light, dark or system (the device setting); null = system when the older autoDetect is on, else light. colors = dark mode colours (hex; null = the built-in dark colour: background #111827, text #f9fafb, cards and menus #1f2937, muted #374151, muted text #a8b1bd, borders #374151; links and buttons derived from the brand colours). Text, card text, menu text, muted text, link and action colours are moved on the site until they reach 4.5:1 on the dark background, cards, menus and muted panels; a dark background without card, muted or border colours gets tints of itself. action = buttons and action links in dark mode (its text colour is picked to read on it); without it the light-mode rule applies on the dark page (the accent when it reads there, else the primary colour lightened). Sections set to the inverse (dark) scheme use a set dark background as their surface and the other dark colours too, even with dark mode off.
 
 - Scopes: `tenant:read`
 - Minimum role: editor (3)
@@ -1567,7 +1584,7 @@ No input.
 
 ### `branding_update`
 
-**Update branding.** Change logos (media ids), colours, fonts or layout. Send only the groups and fields to change; the rest are kept. Changes the whole public site immediately.
+**Update branding.** Change logos (media ids), colours, fonts, heading styles, card and menu colours, links, dark mode (on/off, default mode, dark colours) or layout. Send only the groups and fields to change; the rest are kept. Changes the whole public site immediately. Fonts must be bundled with the site: Inter (inter), Open Sans (open-sans), Roboto (roboto), Source Sans 3 (source-sans-pro), Lato (lato), Montserrat (montserrat), Poppins (poppins), Nunito (nunito), PT Sans (pt-sans), Public Sans (public-sans), Space Grotesk (space-grotesk), Playfair Display (playfair-display), Merriweather (merriweather), Source Serif 4 (source-serif-4). Returns `warnings` for colour pairs below WCAG AA that the site will adjust.
 
 - Scopes: `branding:write`
 - Minimum role: tenant-admin (4)
@@ -1577,8 +1594,13 @@ No input.
 | Input | Type | Required | Description |
 |---|---|---|---|
 | `logos` | object |  |  |
-| `colors` | object |  |  |
+| `colors` | object |  | Colour roles: primary = brand (site header, headings, identity) and the action colour when the accent is too light; secondary = highlight (badges, highlights); accent = action (buttons and links) when it reaches 4.5:1 on the page background, otherwise the primary colour darkened until it reads; tertiary is stored but not used on the site yet. background, foreground, muted, mutedForeground, border, success, warning and error are the page and status colours. |
 | `fonts` | object |  |  |
+| `headingStyles` | object |  | Heading styles for H1-H3 (Heading block and rich-text headings). Each level is merged over its current values |
+| `cards` | object |  |  |
+| `links` | object |  |  |
+| `popovers` | object |  | Menus and dropdowns (language, accessibility and navigation menus) in light mode; dark mode uses darkMode.colors.popover |
+| `darkMode` | object |  | darkMode: enabled = visitors can switch to dark mode (off: always light; contrast checks skip dark mode). defaultMode = what visitors see before they choose: light, dark or system (the device setting); null = system when the older autoDetect is on, else light. colors = dark mode colours (hex; null = the built-in dark colour: background #111827, text #f9fafb, cards and menus #1f2937, muted #374151, muted text #a8b1bd, borders #374151; links and buttons derived from the brand colours). Text, card text, menu text, muted text, link and action colours are moved on the site until they reach 4.5:1 on the dark background, cards, menus and muted panels; a dark background without card, muted or border colours gets tints of itself. action = buttons and action links in dark mode (its text colour is picked to read on it); without it the light-mode rule applies on the dark page (the accent when it reads there, else the primary colour lightened). Sections set to the inverse (dark) scheme use a set dark background as their surface and the other dark colours too, even with dark mode off. |
 | `spacing` | object |  |  |
 
 ### `domains_list`
@@ -1924,6 +1946,41 @@ No input.
 | `search` | string |  | Matches email |
 | `page` | integer |  | Page number, default 1 |
 | `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `subscription_groups_list`
+
+**List subscription groups.** The site's email subscription groups (the lists residents sign up to), newest first, with confirmed subscriber counts. Put a group's id in a Subscription block's groups prop (pages_update / templates_update) or a newsletter's targetGroupIds. Only active groups accept signups.
+
+- Scopes: `tenant:read`
+- Minimum role: editor (3)
+- Plan feature: `newsletters`
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `status` | "active" \| "archived" |  |  |
+| `search` | string |  | Matches name or slug |
+| `page` | integer |  | Page number, default 1 |
+| `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `subscription_groups_create`
+
+**Create a subscription group.** Create an active email subscription group residents can sign up to. Nobody is subscribed or emailed by this. Returns the id for a Subscription block's groups prop or a newsletter's targetGroupIds.
+
+- Scopes: `content:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `newsletters`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Shown to residents on signup forms and the preference centre |
+| `slug` | string |  | Defaults to one made from the name; unique on this site |
+| `description` | string |  | Shown on signup forms and the preference centre |
+| `requireDoubleOptIn` | boolean |  | Residents confirm by email before they are subscribed. Default true |
+| `sendWelcomeEmail` | boolean |  | Email new subscribers a welcome message. Default true |
+| `welcomeEmailSubject` | string |  |  |
+| `welcomeEmailBody` | string |  |  |
 
 ### `newsletters_list`
 

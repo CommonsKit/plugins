@@ -17,7 +17,7 @@ Commons Kit is a multi-tenant CMS for municipal government websites. Each town i
 | Scope | Lets the client | Minimum role |
 |---|---|---|
 | `tenant:read` | read settings, pages, content, resources | viewer |
-| `content:write` | posts, events, alerts, documents, departments, staff, newsletters, SMS | author |
+| `content:write` | posts, events, alerts, documents, departments, staff, newsletters, subscription groups, SMS | author |
 | `media:write` | upload and edit media | author (the tools need Tenant Admin) |
 | `pages:write` | pages | editor |
 | `forms:write` | forms | editor (the tools need Tenant Admin) |
@@ -32,8 +32,8 @@ Commons Kit is a multi-tenant CMS for municipal government websites. Each town i
 ## Core concepts
 
 - **Roles** (level): 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin (platform staff). Tools enforce the admin dashboard's floor for the same action, which can be stricter than the scope (media and form writes need Tenant Admin). Only Tenant Admins manage users; they can give any role up to Tenant Admin, never change their own role, and the site always keeps an active Tenant Admin.
-- **Publish states**: posts, events and pages are created as **drafts** and become public only through `posts_publish`, `events_publish` or `pages_publish`; the `_unpublish` tools reverse it. Alerts show between `startDate` and `endDate` while `isActive`; `alerts_expire` ends one now. Documents carry `publicationStatus`. Newsletters stay drafts until `newsletter_send`.
-- **Plans and features**: some tools need a plan feature (events, forms, databases, newsletters, sms). If the plan lacks it or it is switched off, the tool returns `plan_feature_unavailable` or `feature_disabled`; tell the human, do not look for a workaround. `tenant_overview` shows the plan and quotas.
+- **Publish states**: posts, events and pages are created as **drafts** and become public only through `posts_publish`, `events_publish` or `pages_publish`; the `_unpublish` tools reverse it. `pages_update` on a published page saves a draft of it (the live page is unchanged) until `pages_publish`. Alerts show between `startDate` and `endDate` while `isActive`; `alerts_expire` ends one now. Documents carry `publicationStatus`. Newsletters stay drafts until `newsletter_send`.
+- **Plans and features**: some tools need a plan feature (news, events, documents, forms, databases, newsletters, sms). If the plan lacks it or it is switched off, the tool returns `plan_feature_unavailable` or `feature_disabled`; tell the human, do not look for a workaround. Plans also cap pages and forms: the Page plan has one page and one form, Site 25 pages and 5 forms. Creating one past the cap returns `quota_exceeded` with what to buy; tell the human (Billing > Plans), do not delete their content to make room. `tenant_overview` shows the plan and quotas.
 - **Pages, templates, slots, blocks**: a page is built from **blocks** (heading, richtext, image, button, section, grid, form, ...). A page may use a published **template**, which fixes the surrounding design and exposes named **content slots** you fill with blocks; slot `main` is always accepted. Container blocks (section, grid, column, tabs, ...) nest children. Discover with `blocks_list`, then `blocks_schema` for the exact props of the types you will use. Read `references/page-building.md` before your first `pages_create`.
 - **Layouts** (header and footer chrome, with one content zone) and **templates** can be created and edited here (`layouts_*`, `templates_*`); see `references/page-building.md`. **Navigation menus** are separate (`navigation_menus_list` and friends) and point at pages.
 - **Content routes** (`content_routes_*`) serve feeds of posts, events or database entries at a base path (`/news`, `/council-updates`), with optional listing and detail templates; see `references/page-building.md`.
@@ -49,7 +49,7 @@ Commons Kit is a multi-tenant CMS for municipal government websites. Each town i
 3. **Never contact residents without explicit approval.** Do not call `newsletter_send` or `sms_broadcast_send` unless the human has approved that exact message and audience in this conversation. Publishing a post, event or alert does not send notifications through MCP; do not promise that it will.
 4. **Ask before going public.** Prepare drafts, summarise what will be published (titles, dates, and for pages the `editUrl` from `pages_preview_url`) and publish once the human agrees, unless they already told you to publish.
 5. **Alt text**: every informative image needs `alt` describing what it shows (not the file name); use `decorative: true` only for pure decoration. The image block also requires `alt`. Publishing refuses pages, templates and layouts with critical accessibility issues (see `references/page-building.md`); do not use `overrideAccessibility` unless a tenant admin asks you to.
-6. **Rich text is Markdown** (fields ending in `Markdown`, and the `richtext` block's `content`). No raw HTML.
+6. **Rich text is Markdown** (fields ending in `Markdown`, and the `richtext` block's `content`). No raw HTML, except in the display-only `decorativeHtml` block (decoration screen readers skip, never content; see `references/page-building.md`).
 7. **Write like a good town clerk**: plain language, dates with weekday, time and time zone, descriptive link text ("View the agenda (PDF)", not "click here").
 8. **Stay in scope**: the token is for one tenant. A `not_found` for an id you got elsewhere means it belongs to another site or was deleted.
 9. On errors, read `references/troubleshooting.md`. Do not retry refusals (`insufficient_scope`, `forbidden`, plan errors) in a loop.
@@ -65,6 +65,7 @@ Step-by-step tool sequences are in `references/recipes.md`:
 5. Building a contact form
 6. Migrating content from an old site
 7. Monthly analytics report
+8. Email signup for a subscription group
 
 ## References
 
