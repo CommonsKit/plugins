@@ -2,7 +2,7 @@
 
 # Commons Kit MCP tool reference
 
-123 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
+168 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
 
 | Tool | Scopes | Min role | Plan feature | Destructive |
 |---|---|---|---|---|
@@ -17,6 +17,13 @@
 | `posts_unpublish` | content:write | 2 | news |  |
 | `posts_delete` | content:write, content:delete | 4 | news | yes |
 | `post_categories_list` | tenant:read |  | news |  |
+| `post_categories_create` | content:write | 3 | news |  |
+| `post_categories_update` | content:write | 3 | news |  |
+| `post_categories_delete` | content:write, content:delete | 4 | news | yes |
+| `tags_list` | tenant:read |  |  |  |
+| `tags_create` | content:write | 4 |  |  |
+| `tags_update` | content:write | 4 |  |  |
+| `tags_delete` | content:write, content:delete | 4 |  | yes |
 | `events_list` | tenant:read |  | events |  |
 | `events_get` | tenant:read |  | events |  |
 | `events_create` | content:write | 3 | events |  |
@@ -24,8 +31,14 @@
 | `events_publish` | content:write | 3 | events |  |
 | `events_unpublish` | content:write | 3 | events |  |
 | `events_delete` | content:write, content:delete | 4 | events | yes |
+| `events_duplicate` | content:write | 3 | events |  |
+| `events_stop_recurrence` | content:write, content:delete | 3 | events | yes |
 | `event_types_list` | tenant:read |  | events |  |
+| `event_types_create` | content:write | 3 | events |  |
+| `event_types_update` | content:write | 3 | events |  |
+| `event_types_delete` | content:write, content:delete | 4 | events | yes |
 | `alerts_list` | tenant:read |  |  |  |
+| `alerts_get` | tenant:read |  |  |  |
 | `alerts_create` | content:write | 3 |  |  |
 | `alerts_update` | content:write | 3 |  |  |
 | `alerts_expire` | content:write | 3 |  |  |
@@ -109,8 +122,26 @@
 | `form_submissions_list` | tenant:read | 3 | forms |  |
 | `databases_list` | tenant:read | 1 | databases |  |
 | `databases_get` | tenant:read | 1 | databases |  |
+| `database_templates_list` | tenant:read | 3 | databases |  |
+| `status_workflows_list` | tenant:read | 1 | databases |  |
+| `databases_create` | forms:write | 4 | databases |  |
+| `databases_update` | forms:write | 4 | databases |  |
+| `database_fields_add` | forms:write | 4 | databases |  |
+| `database_fields_update` | forms:write | 4 | databases |  |
+| `database_fields_remove` | forms:write | 4 | databases | yes |
+| `database_fields_reorder` | forms:write | 4 | databases |  |
+| `databases_delete` | forms:write, forms:delete | 4 | databases | yes |
 | `database_entries_list` | tenant:read | 1 | databases |  |
 | `database_entries_get` | tenant:read | 1 | databases |  |
+| `database_entries_create` | content:write | 2 | databases |  |
+| `database_entries_bulk_create` | content:write | 2 | databases |  |
+| `database_entries_update` | content:write | 2 | databases |  |
+| `database_entries_delete` | content:write, content:delete | 3 | databases | yes |
+| `database_entries_publish` | content:write | 3 | databases |  |
+| `database_entry_transitions_list` | tenant:read | 1 | databases |  |
+| `database_entries_transition` | content:write | 2 | databases |  |
+| `database_entry_comments_list` | tenant:read | 2 | databases |  |
+| `database_entry_comments_add` | content:write | 2 | databases |  |
 | `users_list` | tenant:read | 4 |  |  |
 | `users_get` | tenant:read | 4 |  |  |
 | `users_invite` | users:write | 4 |  |  |
@@ -128,6 +159,20 @@
 | `sms_broadcasts_list` | tenant:read | 3 | sms |  |
 | `sms_broadcast_send` | engage:send | 4 | sms | yes |
 | `analytics_summary` | analytics:read | 3 |  |  |
+| `translations_status` | tenant:read | 1 |  |  |
+| `translations_list` | tenant:read | 3 |  |  |
+| `translations_update` | content:write | 3 |  |  |
+| `translations_mark_reviewed` | content:write | 3 |  |  |
+| `translations_auto_translate` | content:write | 3 | translationApi |  |
+| `translations_translate_language` | content:write | 4 | translationApi |  |
+| `media_folders_list` | tenant:read | 2 |  |  |
+| `media_folders_create` | media:write | 3 |  |  |
+| `media_folders_update` | media:write | 3 |  |  |
+| `media_folders_delete` | media:write, media:delete | 3 |  | yes |
+| `media_usage` | tenant:read | 2 |  |  |
+| `media_move` | media:write | 3 |  |  |
+| `form_submissions_get` | tenant:read | 3 | forms |  |
+| `forms_duplicate` | forms:write | 4 | forms |  |
 | `docs_search` | tenant:read |  |  |  |
 
 ## Tools
@@ -227,6 +272,8 @@ No input.
 | `authorStaffId` | integer \| null |  | Staff directory id to show as the author |
 | `visibility` | "public" \| "residents" \| "admin" |  | public (default), residents (signed-in residents only) or admin (never public) |
 | `featured` | boolean |  |  |
+| `sticky` | boolean |  | Pin to the top of post listings |
+| `stickyUntil` | string \| null |  | Unpin automatically after this date |
 | `expiresAt` | string \| null |  |  |
 
 ### `posts_update`
@@ -251,6 +298,8 @@ No input.
 | `authorStaffId` | integer \| null |  | Staff directory id to show as the author |
 | `visibility` | "public" \| "residents" \| "admin" |  | public (default), residents (signed-in residents only) or admin (never public) |
 | `featured` | boolean |  |  |
+| `sticky` | boolean |  | Pin to the top of post listings |
+| `stickyUntil` | string \| null |  | Unpin automatically after this date |
 | `expiresAt` | string \| null |  |  |
 
 ### `posts_publish`
@@ -307,6 +356,120 @@ No input.
 |---|---|---|---|
 | `page` | integer |  | Page number, default 1 |
 | `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `post_categories_create`
+
+**Create a post category.** Create a post category. The slug is generated from the name when omitted.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: `news`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `slug` | string |  | Generated from the name when omitted; unique per site |
+| `description` | string \| null |  |  |
+| `color` | string \| null |  |  |
+| `icon` | string \| null |  | Lucide icon name, e.g. "calendar" |
+| `featuredImageId` | integer \| null |  | Media id in this site's library |
+| `departmentId` | integer \| null |  |  |
+
+### `post_categories_update`
+
+**Update a post category.** Change a post category. Send only the fields to change.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: `news`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `name` | string |  |  |
+| `slug` | string |  | Generated from the name when omitted; unique per site |
+| `description` | string \| null |  |  |
+| `color` | string \| null |  |  |
+| `icon` | string \| null |  | Lucide icon name, e.g. "calendar" |
+| `featuredImageId` | integer \| null |  | Media id in this site's library |
+| `departmentId` | integer \| null |  |  |
+
+### `post_categories_delete`
+
+**Delete a post category.** Permanently delete a post category. Refused while any post uses it. Without confirm: true this only shows what would be deleted.
+
+- Scopes: `content:write`, `content:delete`
+- Minimum role: tenant-admin (4)
+- Plan feature: `news`
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
+
+### `tags_list`
+
+**List tags.** Tags (used on posts via tagIds and on pages). Names are in the site's primary language.
+
+- Scopes: `tenant:read`
+- Minimum role: scope only
+- Plan feature: none
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `page` | integer |  | Page number, default 1 |
+| `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `tags_create`
+
+**Create a tag.** Create a tag.
+
+- Scopes: `content:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `description` | string \| null |  |  |
+| `color` | string \| null |  |  |
+| `icon` | string \| null |  | Lucide icon name, e.g. "calendar" |
+
+### `tags_update`
+
+**Update a tag.** Change a tag. Send only the fields to change.
+
+- Scopes: `content:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `name` | string |  |  |
+| `description` | string \| null |  |  |
+| `color` | string \| null |  |  |
+| `icon` | string \| null |  | Lucide icon name, e.g. "calendar" |
+
+### `tags_delete`
+
+**Delete a tag.** Permanently delete a tag. Its page associations are removed too. Without confirm: true this only shows what would be deleted.
+
+- Scopes: `content:write`, `content:delete`
+- Minimum role: tenant-admin (4)
+- Plan feature: none
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
 
 ### `events_list`
 
@@ -366,6 +529,10 @@ No input.
 | `location` | object |  |  |
 | `featured` | boolean |  |  |
 | `coverImageId` | integer \| null |  |  |
+| `tags` | string[] |  | Free-text tags for filtering |
+| `attachments` | object[] |  | Replaces the attachment list (agendas, flyers) |
+| `visibility` | object |  |  |
+| `cancellationReason` | string \| null |  | Shown publicly when the event is cancelled |
 | `recurrence` | object |  |  |
 
 ### `events_update`
@@ -393,6 +560,10 @@ No input.
 | `location` | object |  |  |
 | `featured` | boolean |  |  |
 | `coverImageId` | integer \| null |  |  |
+| `tags` | string[] |  | Free-text tags for filtering |
+| `attachments` | object[] |  | Replaces the attachment list (agendas, flyers) |
+| `visibility` | object |  |  |
+| `cancellationReason` | string \| null |  | Shown publicly when the event is cancelled |
 | `status` | "cancelled" \| "archived" |  | Mark the event cancelled or archived |
 | `recurrence` | object |  |  |
 
@@ -436,6 +607,35 @@ No input.
 | `id` | integer | yes |  |
 | `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
 
+### `events_duplicate`
+
+**Duplicate an event.** Copy an event as a new draft (the editor's Duplicate). shiftDays moves the copy's dates; the copy never repeats, even when the original is a recurring template or occurrence.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: `events`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `title` | string |  | Default: the original title + " (copy)" |
+| `shiftDays` | integer |  | Days to move the start and end dates |
+
+### `events_stop_recurrence`
+
+**Stop an event repeating.** Turn a recurring template back into a single event (the editor's "Does not repeat"): deletes its pattern and the future occurrences not edited on their own; past and individually edited occurrences stay. Without confirm: true this only previews.
+
+- Scopes: `content:write`, `content:delete`
+- Minimum role: editor (3)
+- Plan feature: `events`
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes | The recurring template event (events_get shows isRecurrenceTemplate) |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
+
 ### `event_types_list`
 
 **List event types.** Event types (every event needs one).
@@ -449,6 +649,59 @@ No input.
 |---|---|---|---|
 | `page` | integer |  | Page number, default 1 |
 | `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `event_types_create`
+
+**Create a event type.** Create a event type. The slug is generated from the name when omitted.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: `events`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `slug` | string |  | Generated from the name when omitted; unique per site |
+| `description` | string \| null |  |  |
+| `color` | string \| null |  |  |
+| `icon` | string \| null |  | Lucide icon name, e.g. "calendar" |
+| `featuredImageId` | integer \| null |  | Media id in this site's library |
+| `departmentId` | integer \| null |  |  |
+
+### `event_types_update`
+
+**Update a event type.** Change a event type. Send only the fields to change.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: `events`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `name` | string |  |  |
+| `slug` | string |  | Generated from the name when omitted; unique per site |
+| `description` | string \| null |  |  |
+| `color` | string \| null |  |  |
+| `icon` | string \| null |  | Lucide icon name, e.g. "calendar" |
+| `featuredImageId` | integer \| null |  | Media id in this site's library |
+| `departmentId` | integer \| null |  |  |
+
+### `event_types_delete`
+
+**Delete a event type.** Permanently delete a event type. Refused while any event uses it. Without confirm: true this only shows what would be deleted.
+
+- Scopes: `content:write`, `content:delete`
+- Minimum role: tenant-admin (4)
+- Plan feature: `events`
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
 
 ### `alerts_list`
 
@@ -466,6 +719,19 @@ No input.
 | `page` | integer |  | Page number, default 1 |
 | `limit` | integer |  | Items per page, default 20, max 100 |
 
+### `alerts_get`
+
+**Get an alert.** One alert, with its message as Markdown, schedule, display locations and when any SMS or email broadcast went out.
+
+- Scopes: `tenant:read`
+- Minimum role: scope only
+- Plan feature: none
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+
 ### `alerts_create`
 
 **Create an alert.** Create a site alert. It shows on the public site from startDate while isActive is true (default true). Does not send SMS or email.
@@ -480,11 +746,13 @@ No input.
 | `title` | string | yes |  |
 | `messageMarkdown` | string | yes |  |
 | `severity` | "info" \| "warning" \| "emergency" |  |  |
-| `displayLocations` | "banner" \| "homepage" \| "all-pages"[] |  | Where it shows; default banner |
+| `displayLocations` | "banner" \| "homepage" \| "all-pages" \| "specific-pages"[] |  | Where it shows; default banner. specific-pages shows it on specificPageIds only |
+| `specificPageIds` | integer[] |  | Page ids for the specific-pages location |
 | `startDate` | string |  | Default now |
 | `endDate` | string \| null |  | When it stops showing; null for no end |
 | `isActive` | boolean |  |  |
-| `isDismissible` | boolean |  |  |
+| `isDismissible` | boolean |  | Ignored for emergency alerts, which cannot be dismissed |
+| `dismissDuration` | number \| null |  | Hours a dismissed alert stays hidden; null until the visitor's next session |
 | `link` | object |  |  |
 
 ### `alerts_update`
@@ -502,11 +770,13 @@ No input.
 | `title` | string |  |  |
 | `messageMarkdown` | string |  |  |
 | `severity` | "info" \| "warning" \| "emergency" |  |  |
-| `displayLocations` | "banner" \| "homepage" \| "all-pages"[] |  | Where it shows; default banner |
+| `displayLocations` | "banner" \| "homepage" \| "all-pages" \| "specific-pages"[] |  | Where it shows; default banner. specific-pages shows it on specificPageIds only |
+| `specificPageIds` | integer[] |  | Page ids for the specific-pages location |
 | `startDate` | string |  | Default now |
 | `endDate` | string \| null |  | When it stops showing; null for no end |
 | `isActive` | boolean |  |  |
-| `isDismissible` | boolean |  |  |
+| `isDismissible` | boolean |  | Ignored for emergency alerts, which cannot be dismissed |
+| `dismissDuration` | number \| null |  | Hours a dismissed alert stays hidden; null until the visitor's next session |
 | `link` | object |  |  |
 
 ### `alerts_expire`
@@ -1313,6 +1583,7 @@ No input.
 | `publishedAt` | string \| null |  |  |
 | `expiresAt` | string \| null |  |  |
 | `versionNotes` | string |  |  |
+| `visibility` | object |  |  |
 
 ### `documents_update`
 
@@ -1337,6 +1608,7 @@ No input.
 | `publishedAt` | string \| null |  |  |
 | `expiresAt` | string \| null |  |  |
 | `versionNotes` | string |  |  |
+| `visibility` | object |  |  |
 | `bumpVersion` | boolean |  |  |
 
 ### `documents_delete`
@@ -1573,7 +1845,7 @@ No input.
 
 ### `branding_get`
 
-**Get branding.** Read the site's branding: logo, dark-mode logo, footer logo, favicon and social image (media ids), colours (hex), fonts, heading styles (H1-H3; null = built-in), card colours (null = site default), menu colours (popovers; null = the card colours), links (useDefault true = the site ignores the link colours), dark mode and layout. Colour roles: primary = brand (site header, headings, identity) and the action colour when the accent is too light; secondary = highlight (badges, highlights); accent = action (buttons and links) when it reaches 4.5:1 on the page background, otherwise the primary colour darkened until it reads; tertiary is stored but not used on the site yet. background, foreground, muted, mutedForeground, border, success, warning and error are the page and status colours. darkMode: enabled = visitors can switch to dark mode (off: always light; contrast checks skip dark mode). defaultMode = what visitors see before they choose: light, dark or system (the device setting); null = system when the older autoDetect is on, else light. colors = dark mode colours (hex; null = the built-in dark colour: background #111827, text #f9fafb, cards and menus #1f2937, muted #374151, muted text #a8b1bd, borders #374151; links and buttons derived from the brand colours). Text, card text, menu text, muted text, link and action colours are moved on the site until they reach 4.5:1 on the dark background, cards, menus and muted panels; a dark background without card, muted or border colours gets tints of itself. action = buttons and action links in dark mode (its text colour is picked to read on it); without it the light-mode rule applies on the dark page (the accent when it reads there, else the primary colour lightened). Sections set to the inverse (dark) scheme use a set dark background as their surface and the other dark colours too, even with dark mode off.
+**Get branding.** Read the site's branding: logo, dark-mode logo, footer logo, favicon and social image (media ids), colours (hex), fonts, heading styles (H1-H3; null = built-in), card colours (null = site default), menu colours (popovers; null = the card colours), links (useDefault true = the site ignores the link colours), dark mode, inverse section colours, the accessibility menu and layout. Colour roles: primary = brand (site header, headings, identity) and the action colour when the accent is too light; secondary = highlight (badges, highlights); accent = action (buttons and links) when it reaches 4.5:1 on the page background, otherwise the primary colour darkened until it reads; tertiary is stored but not used on the site yet. background, foreground, muted, mutedForeground, border, success, warning and error are the page and status colours. darkMode: enabled = visitors can switch to dark mode (off: always light; contrast checks skip dark mode). defaultMode = what visitors see before they choose: light, dark or system (the device setting); null = system when the older autoDetect is on, else light. colors = dark mode colours (hex; null = the built-in dark colour: background #111827, text #f9fafb, cards and menus #1f2937, muted #374151, muted text #a8b1bd, borders #374151; links and buttons derived from the brand colours). Text, card text, menu text, muted text, link and action colours are moved on the site until they reach 4.5:1 on the dark background, cards, menus and muted panels; a dark background without card, muted or border colours gets tints of itself. action = buttons and action links in dark mode (its text colour is picked to read on it); without it the light-mode rule applies on the dark page (the accent when it reads there, else the primary colour lightened). Sections set to the inverse (dark) scheme use a set dark background as their surface and the other dark colours too, even with dark mode off. inverseScheme: colours of sections with style.scheme "inverse" (works with dark mode on or off). background = the section surface (darkened on the site only if the text cannot reach 10:1 on it; a set background stops the dark mode colours being used in those sections); foreground = text (a light colour; a dark one is ignored); accent = buttons and links (moved until it reaches 4.5:1; button text picked to read on it). null = derived: the dark mode colours when set, else the brand colour darkened. Precedence: inverseScheme > darkMode.colors > brand-derived. accessibilityControl: fallbackButton 'auto' (default) = a floating accessibility button on pages whose layout has no accessibility panel in a widget bar; 'always' = on every page; 'hidden' = never. WARNING: hidden on a site with no widget bar accessibility panel leaves visitors with no text size, contrast or motion controls. position = the floating button's corner (bottom-left, bottom-right, top-left, top-right; default bottom-left). options = which controls the menu offers on the floating button and every widget bar accessibility panel (fontSize: Text size, contrast: High contrast, reducedMotion: Reduce motion, dyslexiaFont: Dyslexia-friendly font, linkHighlight: Highlight links); default all true.
 
 - Scopes: `tenant:read`
 - Minimum role: editor (3)
@@ -1584,7 +1856,7 @@ No input.
 
 ### `branding_update`
 
-**Update branding.** Change logos (media ids), colours, fonts, heading styles, card and menu colours, links, dark mode (on/off, default mode, dark colours) or layout. Send only the groups and fields to change; the rest are kept. Changes the whole public site immediately. Fonts must be bundled with the site: Inter (inter), Open Sans (open-sans), Roboto (roboto), Source Sans 3 (source-sans-pro), Lato (lato), Montserrat (montserrat), Poppins (poppins), Nunito (nunito), PT Sans (pt-sans), Public Sans (public-sans), Space Grotesk (space-grotesk), Playfair Display (playfair-display), Merriweather (merriweather), Source Serif 4 (source-serif-4). Returns `warnings` for colour pairs below WCAG AA that the site will adjust.
+**Update branding.** Change logos (media ids), colours, fonts, heading styles (sizeMobile = phone size), card and menu colours, links, dark mode (on/off, default mode, dark colours), inverse section colours (inverseScheme), the accessibility menu (accessibilityControl) or layout. Send only the groups and fields to change; the rest are kept. Changes the whole public site immediately. Fonts must be bundled with the site: Inter (inter), Open Sans (open-sans), Roboto (roboto), Source Sans 3 (source-sans-pro), Lato (lato), Montserrat (montserrat), Poppins (poppins), Nunito (nunito), PT Sans (pt-sans), Public Sans (public-sans), Space Grotesk (space-grotesk), Playfair Display (playfair-display), Merriweather (merriweather), Source Serif 4 (source-serif-4). Returns `warnings` for colour pairs below WCAG AA that the site will adjust, and when hiding the floating accessibility button. accessibilityControl: fallbackButton 'auto' (default) = a floating accessibility button on pages whose layout has no accessibility panel in a widget bar; 'always' = on every page; 'hidden' = never. WARNING: hidden on a site with no widget bar accessibility panel leaves visitors with no text size, contrast or motion controls. position = the floating button's corner (bottom-left, bottom-right, top-left, top-right; default bottom-left). options = which controls the menu offers on the floating button and every widget bar accessibility panel (fontSize: Text size, contrast: High contrast, reducedMotion: Reduce motion, dyslexiaFont: Dyslexia-friendly font, linkHighlight: Highlight links); default all true.
 
 - Scopes: `branding:write`
 - Minimum role: tenant-admin (4)
@@ -1601,6 +1873,8 @@ No input.
 | `links` | object |  |  |
 | `popovers` | object |  | Menus and dropdowns (language, accessibility and navigation menus) in light mode; dark mode uses darkMode.colors.popover |
 | `darkMode` | object |  | darkMode: enabled = visitors can switch to dark mode (off: always light; contrast checks skip dark mode). defaultMode = what visitors see before they choose: light, dark or system (the device setting); null = system when the older autoDetect is on, else light. colors = dark mode colours (hex; null = the built-in dark colour: background #111827, text #f9fafb, cards and menus #1f2937, muted #374151, muted text #a8b1bd, borders #374151; links and buttons derived from the brand colours). Text, card text, menu text, muted text, link and action colours are moved on the site until they reach 4.5:1 on the dark background, cards, menus and muted panels; a dark background without card, muted or border colours gets tints of itself. action = buttons and action links in dark mode (its text colour is picked to read on it); without it the light-mode rule applies on the dark page (the accent when it reads there, else the primary colour lightened). Sections set to the inverse (dark) scheme use a set dark background as their surface and the other dark colours too, even with dark mode off. |
+| `inverseScheme` | object |  | inverseScheme: colours of sections with style.scheme "inverse" (works with dark mode on or off). background = the section surface (darkened on the site only if the text cannot reach 10:1 on it; a set background stops the dark mode colours being used in those sections); foreground = text (a light colour; a dark one is ignored); accent = buttons and links (moved until it reaches 4.5:1; button text picked to read on it). null = derived: the dark mode colours when set, else the brand colour darkened. Precedence: inverseScheme > darkMode.colors > brand-derived. |
+| `accessibilityControl` | object |  | accessibilityControl: fallbackButton 'auto' (default) = a floating accessibility button on pages whose layout has no accessibility panel in a widget bar; 'always' = on every page; 'hidden' = never. WARNING: hidden on a site with no widget bar accessibility panel leaves visitors with no text size, contrast or motion controls. position = the floating button's corner (bottom-left, bottom-right, top-left, top-right; default bottom-left). options = which controls the menu offers on the floating button and every widget bar accessibility panel (fontSize: Text size, contrast: High contrast, reducedMotion: Reduce motion, dyslexiaFont: Dyslexia-friendly font, linkHighlight: Highlight links); default all true. |
 | `spacing` | object |  |  |
 
 ### `domains_list`
@@ -1753,6 +2027,13 @@ No input.
 | `openDate` | string \| null |  |  |
 | `closeDate` | string \| null |  |  |
 | `closedMessage` | string \| null |  |  |
+| `successRedirect` | string \| null |  | URL to send people to after submitting, instead of the success message |
+| `allowSaveDraft` | boolean |  | Let people save a draft and come back |
+| `notifyEmails` | string[] \| null |  | Staff email addresses notified of each submission (replaces the list) |
+| `notifyWebhook` | string \| null |  | https URL that receives a JSON POST for each submission |
+| `sendConfirmationEmail` | boolean |  | Email the submitter (the first email field on the form) |
+| `confirmationEmailTemplate` | string \| null |  | Plain-text confirmation message |
+| `rateLimitPerIp` | integer \| null |  | Max submissions per IP per hour, 0 = unlimited |
 | `databaseFields` | object[] |  | The questions, as custom-database fields: { id?, name, label, type (FIELD_TYPES key), required?, options?: [{ label, value }], conditions? }. name is lowercase with underscores; id is a UUID, generated when omitted (keep existing ids on update); other field settings take their defaults |
 | `sections` | object[] |  | Form layout: [{ id, title, description?, fields: [{ id, databaseField: <field id or name>, labelOverride?, ... }], conditions? }] |
 
@@ -1787,7 +2068,7 @@ No input.
 
 ### `databases_list`
 
-**List custom databases.** This site's custom databases (including form response databases).
+**List custom databases.** This site's custom databases ("Collections" in the admin), including form response databases.
 
 - Scopes: `tenant:read`
 - Minimum role: viewer (1)
@@ -1801,7 +2082,7 @@ No input.
 
 ### `databases_get`
 
-**Get a database schema.** A custom database and its field definitions (id, name, label, type, required, options, conditions).
+**Get a database schema.** A custom database: settings, linked workflow and its full field definitions (id, name, label, type, required, options, conditions, ...).
 
 - Scopes: `tenant:read`
 - Minimum role: viewer (1)
@@ -1811,6 +2092,162 @@ No input.
 | Input | Type | Required | Description |
 |---|---|---|---|
 | `id` | integer | yes |  |
+
+### `database_templates_list`
+
+**List database templates.** Platform collection templates (the "Start from a template" gallery). locked: true means the site's plan cannot use it. Pass an id to databases_create as templateId.
+
+- Scopes: `tenant:read`
+- Minimum role: editor (3)
+- Plan feature: `databases`
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `category` | string |  |  |
+| `search` | string |  |  |
+| `page` | integer |  | Page number, default 1 |
+| `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `status_workflows_list`
+
+**List status workflows.** This site's entry status workflows (they come from collection templates; there is no workflow editor): statuses and transitions. Link one to a database with databases_update workflowId.
+
+- Scopes: `tenant:read`
+- Minimum role: viewer (1)
+- Plan feature: `databases`
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `page` | integer |  | Page number, default 1 |
+| `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `databases_create`
+
+**Create a database.** Create a custom database. Either pass templateId (from database_templates_list; copies its fields, forms and workflow, optionally sample entries) or fields (+ settings). The slug is generated from the name when omitted and cannot be changed later.
+
+- Scopes: `forms:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `slug` | string |  |  |
+| `templateId` | integer |  |  |
+| `includeSampleData` | boolean |  | Template only: also copy its sample entries |
+| `fields` | object[] |  |  |
+| `description` | string \| null |  |  |
+| `icon` | string |  | Lucide icon name, e.g. building, calendar |
+| `visibility` | "admin_only" \| "public_read" \| "public_submit" |  | admin_only (default): staff only; public_read: entries can be shown on the site; public_submit: also accepts public submissions |
+| `requireApprovalForPublic` | boolean |  | When true (default) only published entries (database_entries_publish) show on the site |
+| `enableVersionHistory` | boolean |  |  |
+| `enablePublicDirectory` | boolean |  |  |
+| `enableApi` | boolean |  |  |
+| `enableWebhooks` | boolean |  |  |
+| `titleField` | string \| null |  | Field name used as the entry title (text, number, choice or date field) |
+| `displayFields` | string[] |  | Up to 6 field names shown as list columns |
+
+### `databases_update`
+
+**Update database settings.** Change a database's settings (the General, Display, Access and Workflow tabs). Send only what changes. Fields are changed with database_fields_add / _update / _remove / _reorder; the slug cannot change.
+
+- Scopes: `forms:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `name` | string |  |  |
+| `description` | string \| null |  |  |
+| `icon` | string |  | Lucide icon name, e.g. building, calendar |
+| `visibility` | "admin_only" \| "public_read" \| "public_submit" |  | admin_only (default): staff only; public_read: entries can be shown on the site; public_submit: also accepts public submissions |
+| `requireApprovalForPublic` | boolean |  | When true (default) only published entries (database_entries_publish) show on the site |
+| `enableVersionHistory` | boolean |  |  |
+| `enablePublicDirectory` | boolean |  |  |
+| `enableApi` | boolean |  |  |
+| `enableWebhooks` | boolean |  |  |
+| `titleField` | string \| null |  | Field name used as the entry title (text, number, choice or date field) |
+| `displayFields` | string[] |  | Up to 6 field names shown as list columns |
+| `workflowId` | integer \| null |  | Link a status workflow (status_workflows_list), or null to unlink |
+
+### `database_fields_add`
+
+**Add database fields.** Add fields to a database, at the end or at position (0-based). Existing entries keep their data; a new required field applies to new and edited entries.
+
+- Scopes: `forms:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `databaseId` | integer | yes |  |
+| `fields` | object[] | yes |  |
+| `position` | integer |  |  |
+
+### `database_fields_update`
+
+**Update a database field.** Change one field's settings (label, required, options, help text, validation, conditions, visibility, ...). Entry data is keyed by the field name, so renaming a field or changing its type on a database with entries strands the stored values: that is refused unless acknowledgeDataChange is true (the error says how many entries and what refers to the field). The entry title and list columns follow a rename.
+
+- Scopes: `forms:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `databaseId` | integer | yes |  |
+| `field` | string | yes | The field id or name |
+| `changes` | object | yes | The settings to change (same shape as a field; id cannot change) |
+| `acknowledgeDataChange` | boolean |  | Required to rename or retype a field when the database has entries |
+
+### `database_fields_remove`
+
+**Remove a database field.** Remove a field. Stored values stay in the entries but are no longer shown, validated or exported. Refused while a form layout or another field's conditions or calculation uses it. Without confirm: true this only shows what would change (entry count and what refers to the field).
+
+- Scopes: `forms:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `databases`
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `databaseId` | integer | yes |  |
+| `field` | string | yes | The field id or name |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
+
+### `database_fields_reorder`
+
+**Reorder database fields.** Set the field order: every field id or name, each once, in the new order.
+
+- Scopes: `forms:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `databaseId` | integer | yes |  |
+| `order` | string[] | yes |  |
+
+### `databases_delete`
+
+**Delete a database.** Permanently delete a custom database. Refused while it has entries (including deleted ones kept for history), as in the admin: delete the entries first. Without confirm: true this only shows what would be deleted.
+
+- Scopes: `forms:write`, `forms:delete`
+- Minimum role: tenant-admin (4)
+- Plan feature: `databases`
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
 
 ### `database_entries_list`
 
@@ -1840,6 +2277,137 @@ No input.
 | Input | Type | Required | Description |
 |---|---|---|---|
 | `id` | integer | yes |  |
+
+### `database_entries_create`
+
+**Add a database entry.** Add an entry. data is checked against the fields (type, required, options, conditions) and errors name the field. status: one of the linked workflow's statuses (default: its default status); leave it out when there is no workflow. New entries are not public; see database_entries_publish.
+
+- Scopes: `content:write`
+- Minimum role: author (2)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `databaseId` | integer | yes |  |
+| `data` | object | yes | Field values keyed by field name. Upload fields take media ids; lookup fields take entry ids of the lookup database |
+| `title` | string |  | Only used when the database has no title field |
+| `status` | string |  |  |
+
+### `database_entries_bulk_create`
+
+**Add several database entries.** Add up to 50 entries to one database. Every entry is checked first; if any is invalid nothing is saved and the errors list each one by index.
+
+- Scopes: `content:write`
+- Minimum role: author (2)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `databaseId` | integer | yes |  |
+| `entries` | object[] | yes |  |
+
+### `database_entries_update`
+
+**Update a database entry.** Change some of an entry's field values (send only the fields that change; null clears one). Authors can change only entries they created. Status changes go through database_entries_transition; publishing through database_entries_publish.
+
+- Scopes: `content:write`
+- Minimum role: author (2)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `data` | object | yes | Field values keyed by field name. Upload fields take media ids; lookup fields take entry ids of the lookup database |
+| `assignedToId` | integer \| null |  | Editors: assign the entry to an admin user of this site, or null |
+
+### `database_entries_delete`
+
+**Delete database entries.** Delete up to 100 entries (soft delete, as in the admin: they disappear from lists and the site, the database's entry count drops, workflows and webhooks are told, and each deletion is in the collection's history). Without confirm: true this only shows what would be deleted.
+
+- Scopes: `content:write`, `content:delete`
+- Minimum role: editor (3)
+- Plan feature: `databases`
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `ids` | integer[] | yes |  |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
+
+### `database_entries_publish`
+
+**Publish or unpublish database entries.** Approve and publish (publish: true) or unpublish entries of databases that require approval (requireApprovalForPublic), up to 100 at a time. Only published entries of a public_read or public_submit database show on the site (Collection List block).
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `entryIds` | integer[] | yes |  |
+| `publish` | boolean | yes |  |
+
+### `database_entry_transitions_list`
+
+**List an entry's status transitions.** The entry's current workflow status and the transitions you may run on it now (empty when the database has no workflow).
+
+- Scopes: `tenant:read`
+- Minimum role: viewer (1)
+- Plan feature: `databases`
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+
+### `database_entries_transition`
+
+**Move an entry through its workflow.** Run one workflow transition (id from database_entry_transitions_list) on an entry, with the same checks as the admin (allowed roles, required fields, assignment, comment) and its actions (emails, webhooks). Authors can move only entries they created.
+
+- Scopes: `content:write`
+- Minimum role: author (2)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `transitionId` | string | yes |  |
+| `comment` | string |  |  |
+
+### `database_entry_comments_list`
+
+**List entry comments.** Staff comments on an entry, newest first. Internal comments are shown to Editors and above only.
+
+- Scopes: `tenant:read`
+- Minimum role: author (2)
+- Plan feature: `databases`
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `entryId` | integer | yes |  |
+| `page` | integer |  | Page number, default 1 |
+| `limit` | integer |  | Items per page, default 20, max 100 |
+
+### `database_entry_comments_add`
+
+**Comment on an entry.** Add a staff comment to an entry. isInternal (staff-only note) is honoured for Editors and above.
+
+- Scopes: `content:write`
+- Minimum role: author (2)
+- Plan feature: `databases`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `entryId` | integer | yes |  |
+| `text` | string | yes |  |
+| `isInternal` | boolean |  |  |
 
 ### `users_list`
 
@@ -2105,6 +2673,206 @@ No input.
 | `start` | string |  | ISO 8601 date-time, e.g. 2026-12-24T18:00:00-05:00 |
 | `end` | string |  | ISO 8601 date-time, e.g. 2026-12-24T18:00:00-05:00 |
 | `topLimit` | integer |  | How many top pages and search terms, default 10 |
+
+### `translations_status`
+
+**Translation status.** The site's languages (primary first) and, per language, how many translatable fields are translated, need review (machine translated) or missing, plus the automatic-translation allowance used this month.
+
+- Scopes: `tenant:read`
+- Minimum role: viewer (1)
+- Plan feature: none
+- Read only
+
+No input.
+
+### `translations_list`
+
+**List translations.** Translatable fields of pages, posts, events, navigation menus, post categories, tags and event types, with every site language's text and status (reviewed, auto = machine translated and needs review, missing). Filter by content type, one document, title search, or a language and status (e.g. language "es", status "missing").
+
+- Scopes: `tenant:read`
+- Minimum role: editor (3)
+- Plan feature: none
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `contentType` | "page" \| "post" \| "event" \| "navigation" \| "category" \| "tag" \| "event-type" |  | page, post, event, navigation, category (post category), tag or event-type |
+| `contentId` | integer |  | One document (needs contentType) |
+| `search` | string |  | Matches the content title |
+| `language` | string |  | Language code, e.g. "es" |
+| `status` | "missing" \| "auto" \| "reviewed" |  | With language: that language's status; without: any non-primary language |
+| `page` | integer |  |  |
+| `limit` | integer |  | Fields per page, default 50 |
+
+### `translations_update`
+
+**Edit a translation.** Set one language of one translatable field (from translations_list). With value, the text is replaced and marked reviewed (or status "auto"); without value only the status changes. Rich text fields are edited in the content tools, and primary-language page text in the page builder.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `contentType` | "page" \| "post" \| "event" \| "navigation" \| "category" \| "tag" \| "event-type" | yes | page, post, event, navigation, category (post category), tag or event-type |
+| `contentId` | integer | yes |  |
+| `fieldPath` | string | yes | The field path from translations_list, e.g. "title" or "items.0.label" |
+| `languageCode` | string | yes | Language code, e.g. "es" |
+| `value` | string |  |  |
+| `status` | "auto" \| "reviewed" |  | Default reviewed |
+
+### `translations_mark_reviewed`
+
+**Mark translations reviewed.** Mark machine translations as reviewed (up to 100 fields). Items in the same document are saved together; each failure is reported with its reason.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `items` | object[] | yes |  |
+
+### `translations_auto_translate`
+
+**Machine-translate a field.** Machine-translate one field (from translations_list) into one language now, replacing that language's text (even a hand-written one). The result is marked "auto" (needs review). Uses translation memory; counts toward the monthly automatic-translation allowance.
+
+- Scopes: `content:write`
+- Minimum role: editor (3)
+- Plan feature: `translationApi`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `contentType` | "page" \| "post" \| "event" \| "navigation" \| "category" \| "tag" \| "event-type" | yes | page, post, event, navigation, category (post category), tag or event-type |
+| `contentId` | integer | yes |  |
+| `fieldPath` | string | yes | The field path from translations_list, e.g. "title" or "items.0.label" |
+| `targetLanguage` | string | yes | Language code, e.g. "es" |
+
+### `translations_translate_language`
+
+**Translate the site into a language.** Queue machine translation of all published pages, posts, events and menus into one language (fields that are missing or out of date in that language). Runs in the background within the monthly allowance; check progress with translations_status.
+
+- Scopes: `content:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `translationApi`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `targetLanguage` | string | yes | Language code, e.g. "es" |
+
+### `media_folders_list`
+
+**List media folders.** The media library's folders (flat list with parentId; null = top level), in display order. Use folder ids with media_list, media_upload, media_update and media_move.
+
+- Scopes: `tenant:read`
+- Minimum role: author (2)
+- Plan feature: none
+- Read only
+
+No input.
+
+### `media_folders_create`
+
+**Create a media folder.** Create a folder in the media library, optionally inside another folder.
+
+- Scopes: `media:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `parentId` | integer \| null |  |  |
+| `description` | string \| null |  |  |
+
+### `media_folders_update`
+
+**Rename or move a media folder.** Rename a folder, move it under another folder (parentId, null = top level), or change its description or display order.
+
+- Scopes: `media:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `name` | string |  |  |
+| `parentId` | integer \| null |  |  |
+| `description` | string \| null |  |  |
+| `sortOrder` | integer |  |  |
+
+### `media_folders_delete`
+
+**Delete a media folder.** Delete a folder. Its files and sub-folders are not deleted: they move to the top level. Without confirm: true this only shows what would move.
+
+- Scopes: `media:write`, `media:delete`
+- Minimum role: editor (3)
+- Plan feature: none
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
+
+### `media_usage`
+
+**Where a media file is used.** Pages, posts, events, newsletters, staff, documents and layouts that use a media file ("Used on" in the media library).
+
+- Scopes: `tenant:read`
+- Minimum role: author (2)
+- Plan feature: none
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+
+### `media_move`
+
+**Move media files to a folder.** Move up to 200 media files into a folder (folderId null = top level). Ids not in this site are reported as not found.
+
+- Scopes: `media:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `ids` | integer[] | yes |  |
+| `folderId` | integer \| null | yes |  |
+
+### `form_submissions_get`
+
+**Get a form submission.** One submission (not drafts), with the same fields as form_submissions_list: status, date, answers and attached file names.
+
+- Scopes: `tenant:read`
+- Minimum role: editor (3)
+- Plan feature: `forms`
+- Read only
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+
+### `forms_duplicate`
+
+**Duplicate a form.** Copy a form as "<name> (copy)" with its layout, settings and a new, empty responses database. Submissions are not copied, and the copy is closed to submissions until you open it (forms_update acceptingSubmissions: true).
+
+- Scopes: `forms:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: `forms`
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
 
 ### `docs_search`
 

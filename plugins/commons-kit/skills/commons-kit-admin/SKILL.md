@@ -17,15 +17,15 @@ Commons Kit is a multi-tenant CMS for municipal government websites. Each town i
 | Scope | Lets the client | Minimum role |
 |---|---|---|
 | `tenant:read` | read settings, pages, content, resources | viewer |
-| `content:write` | posts, events, alerts, documents, departments, staff, newsletters, subscription groups, SMS | author |
-| `media:write` | upload and edit media | author (the tools need Tenant Admin) |
+| `content:write` | posts, events, alerts, documents, categories, event types, tags, departments, staff, translations, custom database entries and comments, newsletters, subscription groups, SMS | author |
+| `media:write` | upload and edit media, media folders | author (upload and edit need Tenant Admin; folders and moves Editor) |
 | `pages:write` | pages | editor |
-| `forms:write` | forms | editor (the tools need Tenant Admin) |
+| `forms:write` | forms and custom database schemas (fields, settings) | editor (the tools need Tenant Admin) |
 | `analytics:read` | analytics summary | editor |
 | `settings:write` | settings, navigation, domains | tenant admin |
 | `branding:write` | logo, colours, fonts | tenant admin |
 | `users:write` | invite users, change roles | tenant admin |
-| `content:delete`, `media:delete`, `pages:delete`, `forms:delete` | needed in addition to the `:write` scope for delete tools | editor (content, media) or tenant admin (pages, forms); every delete tool needs Tenant Admin |
+| `content:delete`, `media:delete`, `pages:delete`, `forms:delete` | needed in addition to the `:write` scope for delete tools | editor (content, media) or tenant admin (pages, forms); most delete tools need Tenant Admin, `database_entries_delete`, `media_folders_delete` and `events_stop_recurrence` need Editor |
 
 `references/tools.md` lists every tool's scopes, role floor and plan feature.
 
@@ -33,12 +33,14 @@ Commons Kit is a multi-tenant CMS for municipal government websites. Each town i
 
 - **Roles** (level): 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin (platform staff). Tools enforce the admin dashboard's floor for the same action, which can be stricter than the scope (media and form writes need Tenant Admin). Only Tenant Admins manage users; they can give any role up to Tenant Admin, never change their own role, and the site always keeps an active Tenant Admin.
 - **Publish states**: posts, events and pages are created as **drafts** and become public only through `posts_publish`, `events_publish` or `pages_publish`; the `_unpublish` tools reverse it. `pages_update` on a published page saves a draft of it (the live page is unchanged) until `pages_publish`. Alerts show between `startDate` and `endDate` while `isActive`; `alerts_expire` ends one now. Documents carry `publicationStatus`. Newsletters stay drafts until `newsletter_send`.
-- **Plans and features**: some tools need a plan feature (news, events, documents, forms, databases, newsletters, sms). If the plan lacks it or it is switched off, the tool returns `plan_feature_unavailable` or `feature_disabled`; tell the human, do not look for a workaround. Plans also cap pages and forms: the Page plan has one page and one form, Site 25 pages and 5 forms. Creating one past the cap returns `quota_exceeded` with what to buy; tell the human (Billing > Plans), do not delete their content to make room. `tenant_overview` shows the plan and quotas.
+- **Plans and features**: some tools need a plan feature (news, events, documents, forms, databases, translationApi, newsletters, sms). If the plan lacks it or it is switched off, the tool returns `plan_feature_unavailable` or `feature_disabled`; tell the human, do not look for a workaround. Plans also cap pages and forms: the Page plan has one page and one form, Site 25 pages and 5 forms. Creating one past the cap returns `quota_exceeded` with what to buy; tell the human (Billing > Plans), do not delete their content to make room. `tenant_overview` shows the plan and quotas.
 - **Pages, templates, slots, blocks**: a page is built from **blocks** (heading, richtext, image, button, section, grid, form, ...). A page may use a published **template**, which fixes the surrounding design and exposes named **content slots** you fill with blocks; slot `main` is always accepted. Container blocks (section, grid, column, tabs, ...) nest children. Discover with `blocks_list`, then `blocks_schema` for the exact props of the types you will use. Read `references/page-building.md` before your first `pages_create`.
 - **Layouts** (header and footer chrome, with one content zone) and **templates** can be created and edited here (`layouts_*`, `templates_*`); see `references/page-building.md`. **Navigation menus** are separate (`navigation_menus_list` and friends) and point at pages.
 - **Content routes** (`content_routes_*`) serve feeds of posts, events or database entries at a base path (`/news`, `/council-updates`), with optional listing and detail templates; see `references/page-building.md`.
 - **Card templates** (`card_templates_*`) set how each post, event or database entry looks in listings (Posts, UpcomingEvents and DatabaseList blocks, content route listings): a visual design of parts, or sandboxed Liquid markup; see `references/page-building.md`.
 - **Departments and staff**: departments (with optional parent, head, hours and page) group staff, events and documents. Editors with departments assigned can only change events and documents of their departments (they still read everything); what they save must keep one of their departments. Event and document tools need Editor.
+- **Custom databases** ("Collections" in the admin): a schema of typed fields (`databases_*`, `database_fields_*`, Tenant Admin) and its entries (`database_entries_*`; Authors add entries and change their own, Editors any, delete and publish). Entry `data` is keyed by field **name** and checked against the fields; errors name the field. Upload fields take media ids, lookup fields entry ids. Renaming or retyping a field that entries use needs `acknowledgeDataChange: true`. A database with a status workflow moves entries with `database_entries_transition`. Only `public_read`/`public_submit` databases, fields with `visibleTo: { type: "public" }` and (when approval is required) published entries appear on the site.
+- **Translations**: `translations_status` shows the site's languages and progress; `translations_list` / `translations_update` / `translations_mark_reviewed` edit them and `translations_auto_translate` / `translations_translate_language` machine-translate (Automatic Translation plan feature). Languages themselves are set in Settings > Localization.
 - **Media**: everything is uploaded to the site's library first (`media_upload` from a public https URL or base64), then referenced by its numeric id.
 - **IDs** are numbers. Never invent one: get it from a list or create call.
 
@@ -66,6 +68,9 @@ Step-by-step tool sequences are in `references/recipes.md`:
 6. Migrating content from an old site
 7. Monthly analytics report
 8. Email signup for a subscription group
+9. A public directory from a custom database
+10. Translating the site
+11. Organising news, events, alerts and documents
 
 ## References
 
