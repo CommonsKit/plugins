@@ -60,6 +60,7 @@ Each block instance is:
 
 - `type` is a slug from `blocks_list` (for example `heading`, `richtext`, `image`, `button`, `section`, `grid`, `column`, `form`).
 - `props` must match `blocks_schema` for that type (ask for 1 to 15 types at a time). Required props must be present; unknown props are refused.
+- In the builder a block's props are spread over the Content, Layout and Style tabs, in cards by purpose. That is presentation only: every prop stays flat under `props`. When telling a person where a setting is, use the prop's `title` from `blocks_schema` (the label they see).
 - Field mapping in `blocks_schema`: rich text is **Markdown or HTML**, saved as sanitised HTML; an upload is a **media id** (the server expands it to the stored shape); a relationship is a record id (payment types use a slug). `x-condition` and `x-validate` notes describe when a field applies and extra checks.
 - `id`: omit for new blocks (the server generates one). **Keep ids when updating**, because page translations are keyed on them.
 - Nesting follows each block's rules (`canContain` / `canBeChildOf` in `blocks_list`): for example a `grid` holds `column`s, and columns hold content blocks. At most 12 levels deep and 1000 blocks per page.
@@ -67,7 +68,7 @@ Each block instance is:
 
 ## Block style
 
-`style` is the builder's Style tab: design tokens only, never CSS. Its JSON Schema is in every `blocks_schema` entry; unknown keys or values are refused.
+`style` is the shared part of the builder's Style tab (below the block's own color and look props): design tokens only, never CSS. Its JSON Schema is in every `blocks_schema` entry; unknown keys or values are refused.
 
 - `padding` (`all`, `x`, `y`, `top`, `right`, `bottom`, `left`) and `margin` (`y`, `top`, `bottom`) take space tokens `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl` (0 to 6rem). Blocks get `margin.top: lg` by default.
 - `background`: `color` (a theme colour role such as `brand`, `muted`, `highlight`), `gradient` (`{ from, to, direction }` roles), `image` (`{ mediaId, position }`, an image from `media_list`; the server stores its URL), `overlay` (`{ color, opacity }` over an image or gradient) and `pattern` (`dots`, `grid`, `diagonal`, `cross`).
@@ -129,7 +130,7 @@ A `section` inside a section, column or grid adds its wrapper's 1rem side paddin
 
 ## Layout settings (`blockSettings`)
 
-`blockSettings` is the builder's Layout tab. `blocks_schema` returns its schema as `blockSettings`. Send back what `pages_get` returned: a value equal to the stored block's (same id and type) is accepted as it is, even an older one; new or changed values must match the schema. Other keys (older settings such as `zIndex`) are kept as they are.
+`blockSettings` is the shared part of the builder's Layout tab (below the block's own arrangement and size props). `blocks_schema` returns its schema as `blockSettings`. Send back what `pages_get` returned: a value equal to the stored block's (same id and type) is accepted as it is, even an older one; new or changed values must match the schema. Other keys (older settings such as `zIndex`) are kept as they are.
 
 - `anchor`: an id for deep links (`#services`, or a menu item's anchor). Starts with a letter, then letters, digits, `-` or `_`; a leading `#` is dropped. Keep anchors unique on the page.
 - `sticky` (stick to the top while scrolling; `headerMenuBar` is sticky unless `false`) and `stickySection` (a container starts a new sticky stack).
