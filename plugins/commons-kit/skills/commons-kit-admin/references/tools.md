@@ -2,7 +2,7 @@
 
 # Commons Kit MCP tool reference
 
-168 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
+172 tools. `tools/list` only shows the tools your token holds every scope for. Role levels: 1 viewer, 2 author, 3 editor, 4 tenant admin, 5 super admin. Destructive tools also accept `confirm` (boolean).
 
 | Tool | Scopes | Min role | Plan feature | Destructive |
 |---|---|---|---|---|
@@ -69,11 +69,15 @@
 | `pages_delete` | pages:write, pages:delete | 4 |  | yes |
 | `pages_set_homepage` | pages:write | 3 |  |  |
 | `pages_preview_url` | tenant:read |  |  |  |
+| `starters_list` | tenant:read | 4 |  |  |
+| `starters_install` | pages:write, settings:write | 4 |  | yes |
 | `content_routes_list` | tenant:read |  |  |  |
 | `content_routes_get` | tenant:read |  |  |  |
 | `content_routes_create` | pages:write | 3 |  |  |
 | `content_routes_update` | pages:write | 3 |  |  |
 | `content_routes_delete` | pages:write, pages:delete | 3 |  | yes |
+| `site_paths_get` | tenant:read |  |  |  |
+| `site_paths_update` | pages:write | 3 |  |  |
 | `card_templates_list` | tenant:read |  |  |  |
 | `card_templates_get` | tenant:read |  |  |  |
 | `card_templates_create` | pages:write | 3 |  |  |
@@ -179,7 +183,7 @@
 
 ### `tenant_overview`
 
-**Site overview.** Overview of the site this connection manages: name, your role and scopes, enabled features, and (Tenant Admins only) the plan, quota usage and the 5-step setup checklist. Call this first.
+**Site overview.** Overview of the site this connection manages: name, your role and scopes, enabled features, whether the site is on a free trial without a card (trialRestricted, with the features locked until a plan is chosen), and (Tenant Admins only) the plan, quota usage and the 5-step setup checklist. Call this first.
 
 - Scopes: `tenant:read`
 - Minimum role: scope only
@@ -1210,6 +1214,34 @@ No input.
 |---|---|---|---|
 | `id` | integer | yes |  |
 
+### `starters_list`
+
+**List starters.** The starter template library for this site: ready-made starters (a town home page, department, parks, utilities, council and contact pages, news and events feeds, with the town layout, menus, templates and card designs), every item each installs with its dependencies and whether the site already has it, whether the site has a homepage, and the plan page allowance (a one-page plan is offered only the Contact starter). Use with starters_install to set up a new site.
+
+- Scopes: `tenant:read`
+- Minimum role: tenant-admin (4)
+- Plan feature: none
+- Read only
+
+No input.
+
+### `starters_install`
+
+**Install starters.** Install starters (or chosen items of them) into the site: pages, feeds, the town layout, menus, templates and card designs. Skips what the site already has and never overwrites edited copies. Refused when a hard plan page limit would be passed. Without confirm: true this only shows what would be created.
+
+- Scopes: `pages:write`, `settings:write`
+- Minimum role: tenant-admin (4)
+- Plan feature: none
+- Destructive: yes (returns a preview unless `confirm: true`)
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `starters` | string[] | yes | Starter keys from starters_list (e.g. ["city-hall-home"]; every key = the full town site) |
+| `items` | string[] |  | Only these items of the starters (item keys from starters_list, e.g. ["page:home","route:news"]). Their dependencies are added automatically. Omit for everything the starters include. |
+| `publish` | boolean |  | Publish the pages and turn on the news and events feeds now. Default false (drafts). Layouts and templates are always published. |
+| `setHomepage` | boolean |  | Make the new home page (on a one-page plan, its only page) the homepage when the site has none. Default: only when publishing. true with drafts: residents see a "being set up" page until it is published. |
+| `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
+
 ### `content_routes_list`
 
 **List content routes.** The site's content routes: feeds of posts, events or database entries served at a base path (listing at /base, items at /base/<slug>). The listing renders inside listingTemplate (its first content slot holds the list) and each item inside detailTemplate (template fields with configurableFields[].itemField set, via templates_update, are filled from the item: title, summary, body, image, date, category, author, location, url or data.<field> for database entries; the first content slot holds the item body). A null template means the built-in listing or item page. Layout: the template's layout, else layoutId, else the site default. An item's canonical URL is under the first enabled route (lowest priority, then oldest) whose filters include it; other routes serve it too, pointing search engines at the canonical one.
@@ -1296,6 +1328,32 @@ No input.
 |---|---|---|---|
 | `id` | integer | yes |  |
 | `confirm` | boolean |  | Set to true to carry out this destructive action. Without it the tool only returns a preview of what would change. |
+
+### `site_paths_get`
+
+**Get the built-in page addresses.** Addresses of the site's built-in pages: departments (list and each department), staff directory and documents (library and each document). News and events are content routes (content_routes_list).
+
+- Scopes: `tenant:read`
+- Minimum role: scope only
+- Plan feature: none
+- Read only
+
+No input.
+
+### `site_paths_update`
+
+**Move a built-in page.** Change the address of built-in pages, e.g. { departments: "/our-departments" }; null goes back to the default. The page and everything below it is served at the new address, links on the site follow, and the old address forwards to the new one. The address must not be used by the site itself, another built-in page, a page or a content route.
+
+- Scopes: `pages:write`
+- Minimum role: editor (3)
+- Plan feature: none
+- Writes: yes
+
+| Input | Type | Required | Description |
+|---|---|---|---|
+| `departments` | string \| null |  | Departments: default /departments |
+| `staff` | string \| null |  | Staff directory: default /staff |
+| `documents` | string \| null |  | Documents: default /documents |
 
 ### `card_templates_list`
 
@@ -1903,11 +1961,12 @@ No input.
 
 ### `domains_add`
 
-**Add a custom domain.** Add a custom domain (e.g. www.millbrook.gov). Needs custom domains in the plan (or the add-on) and room under the domain limit. Returns the DNS records to create; then call domains_check_dns.
+**Add a custom domain.** Add a custom domain (e.g. www.millbrook.gov). Needs custom domains in the plan (or the add-on) and room under the domain limit, and is refused with trial_restricted during a free trial without a card (the owner must choose a plan in Billing > Plans first; do not retry). Returns the DNS records to create; then call domains_check_dns.
 
 - Scopes: `settings:write`
 - Minimum role: editor (3)
 - Plan feature: none
+- Free trial without a card: refused (`trial_restricted`, locks `customDomains`); the owner must choose a plan first
 - Writes: yes
 
 | Input | Type | Required | Description |
@@ -1916,7 +1975,7 @@ No input.
 
 ### `domains_check_dns`
 
-**Check a domain's DNS.** Check whether the DNS records are in place; when they are, the certificate is requested. Limited to one check per 30 seconds per domain.
+**Check a domain's DNS.** Check whether the DNS records are in place; when they are, the certificate is requested. Limited to one check per 30 seconds per domain. A pending domain cannot go live during a free trial without a card (trial_restricted).
 
 - Scopes: `settings:write`
 - Minimum role: editor (3)
@@ -2617,7 +2676,7 @@ No input.
 
 ### `newsletter_send`
 
-**Send a newsletter.** Send a newsletter to its subscription groups now. Cannot be undone. Without confirm: true this only shows the recipient count.
+**Send a newsletter.** Send a newsletter to its subscription groups now. Cannot be undone. Without confirm: true this only shows the recipient count. During a free trial without a card it is refused with trial_restricted unless every recipient is one of the site's own staff; tell the owner to choose a plan in Billing > Plans rather than retrying.
 
 - Scopes: `engage:send`
 - Minimum role: tenant-admin (4)
@@ -2650,6 +2709,7 @@ No input.
 - Scopes: `engage:send`
 - Minimum role: tenant-admin (4)
 - Plan feature: `sms`
+- Free trial without a card: refused (`trial_restricted`, locks `bulkMessaging`); the owner must choose a plan first
 - Destructive: yes (returns a preview unless `confirm: true`)
 
 | Input | Type | Required | Description |
