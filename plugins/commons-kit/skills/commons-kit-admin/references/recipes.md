@@ -55,7 +55,7 @@ Needs Tenant Admin with `forms:write` and `pages:write`, plan feature `forms`.
 1. `forms_list` to avoid duplicates; `form_templates_list` for a starting point.
 2. `forms_create` either with `templateId`, or with `databaseFields` (name, email, topic select, message) and `sections` laying them out; set `successMessage`, `enableCaptcha: true` for public forms.
 3. `forms_get` to confirm the fields.
-4. Put it on a page: `blocks_schema` for `form`, then `pages_update` (or `pages_create`) with a `form` block whose `form` prop is the form id.
+4. Put it on a page: `blocks_schema` for `form`, then `pages_update` (or `pages_create`) with a `form` block whose `form` prop is the form id. To match a design: `submitAlign` (`left`, `right` default, `full`) places the submit button, and `inputBackgroundTone` / `inputBorderTone` colour the fields (the form sits on its own card, so a field background other than `card` makes the fields stand out).
 5. Preview, publish, then later `form_submissions_list` to read responses.
 
 ## 6. Migrating content from an old site
@@ -83,7 +83,7 @@ Needs Tenant Admin with `content:write` (to create the group) and `pages:write`,
 
 1. `subscription_groups_list` to reuse an existing group (only `active` groups accept signups). Ask before creating a near-duplicate.
 2. If none fits, `subscription_groups_create` with the `name` residents will see (e.g. "Peek House Protection") and a one-line `description`. Leave `requireDoubleOptIn` on. Creating a group subscribes and emails nobody.
-3. `blocks_schema` for `subscription`, then `pages_get` and `pages_update` (or `templates_update` for a signup in a template) with a `subscription` block whose `groups` prop is `[groupId]`. Use `mode: "single"` for one list (the visitor only enters an email), `mode: "multi"` to let visitors tick several groups. Every Subscription block on the site needs its own `groups`: a block with none collects nothing.
+3. `blocks_schema` for `subscription`, then `pages_get` and `pages_update` (or `templates_update` for a signup in a template) with a `subscription` block whose `groups` prop is `[groupId]`. Use `mode: "single"` for one list (the visitor only enters an email), `mode: "multi"` to let visitors tick several groups. Every Subscription block on the site needs its own `groups`: a block with none collects nothing. To match a design: `placeholder` replaces "Enter your email" (e.g. `you@company.com`), and `inputBackgroundTone` / `inputBorderTone` colour the email field (unset, it is transparent with the theme border, so on a dark section give it a field background).
 4. Preview and publish as usual. Later, `subscribers_list` (Tenant Admin) shows signups, and a newsletter reaches the group through `targetGroupIds` on `newsletters_create`.
 
 ## 9. A public directory from a custom database
